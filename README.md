@@ -55,7 +55,7 @@ docker run -d \
   -e LAN_INTERFACE=eth0 \
   -e WAN_INTERFACE=eth1 \
   -e LAN_SUBNET=192.168.1.0/24 \
-  bbox
+  thehecateii/docker-bbox:latest
 ```
 
 ## Environment Variables
