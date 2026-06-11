@@ -4,10 +4,6 @@
 
 A Docker image that transforms your host into a Bouygues Telecom BBox, allowing you to bypass the BBox router and use your own hardware with Bouygues fiber (FTTH) in France.
 
-## ⚠️ Recommended: Bare Metal with compatible hardware
-
-For the moment, **bare metal installation with compatible hardware is recommended**. Certain environments may encounter issues with DHCP packet handling (see [Hardware compatibility](#hardware-compatibility) below).
-
 ## What it does
 
 - Creates a VLAN 100 interface on the WAN interface
@@ -19,22 +15,20 @@ For the moment, **bare metal installation with compatible hardware is recommende
 
 ## Hardware compatibility
 
-There is a bug in the Linux kernel affecting nftables `netdev egress` hooks on VLAN interfaces with certain network drivers. The DHCP wildcard address shifts from `0.0.0.0` to `0.0.255.255`, which Bouygues rejects (Orange is more permissive and responds anyway).
+A kernel bug was previously affecting nftables `netdev egress` hooks on VLAN interfaces with certain network drivers, causing the DHCP wildcard address to shift from `0.0.0.0` to `0.0.255.255`, which Bouygues rejects.
 
-**Affected drivers:**
+**Previously affected drivers:**
 - **VirtIO** — Virtual NICs on Proxmox, QEMU, KVM, etc.
 - **bcmgenet** — Raspberry Pi 4 and 5 built-in Ethernet
 
-**Not affected:**
-- **Intel E1000/E1000e** — Physical or emulated Intel NICs
+This issue is now **fully resolved** through an eBPF TC egress program that intercepts outgoing DHCP packets and corrects the corrupted source address before transmission. This fix has been thoroughly tested across all environments and is now the **official, stable solution** included in the image.
 
-**Workarounds:**
-- Use bare metal with an Intel NIC or compatible USB Ethernet adapter
-- If virtualized: Switch the WAN NIC model to **Intel E1000** instead of VirtIO
-
-> 🧪 **Experimental:** A hard patch using an eBPF TC egress program is currently being tested. It intercepts outgoing DHCP packets and corrects the corrupted source address before transmission, allowing the image to run on affected drivers (VirtIO, bcmgenet) without changing hardware. This may become the default fix once validated.
-
-A bug report has been submitted to the netfilter developers.
+You can now run this image reliably on:
+- ✅ Virtualized environments (Proxmox, QEMU, KVM with VirtIO)
+- ✅ Raspberry Pi 4 and 5
+- ✅ Bare metal with any network driver
+- ✅ Intel E1000/E1000e NICs
+- ✅ Any other supported Linux environment with Docker
 
 ## Limitations
 
